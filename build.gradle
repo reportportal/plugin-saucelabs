@@ -83,7 +83,7 @@ tasks.register('generateMarketplaceManifest') {
             license      : 'Apache-2.0',
             category     : 'other',
             compatibility: [reportportal: '>=25.1'],
-            homepage     : 'https://github.com/reportportal/plugin-saucelabs',
+            homepage     : 'https://reportportal.io/docs/integrations/infrastructure-providers/SauceLabs/',
             access       : 'public',
     ]
     inputs.property('manifest', manifest)
