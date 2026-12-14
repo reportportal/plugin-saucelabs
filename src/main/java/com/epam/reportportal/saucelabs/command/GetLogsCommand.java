@@ -34,8 +34,6 @@ import com.epam.reportportal.extension.command.AbstractExtensionCommand;
 import com.epam.reportportal.saucelabs.client.RestClientBuilder;
 import com.epam.reportportal.saucelabs.model.IntegrationProperties;
 import com.epam.reportportal.saucelabs.utils.ValidationUtils;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -78,8 +76,7 @@ public class GetLogsCommand extends AbstractExtensionCommand<Object> {
       // check if logs exist
       String assetsUrl = String.format(GET_VDC_JOB_ASSETS, sp.getUsername(), sp.getJobId());
       String jobAssets = http.get().uri(assetsUrl).retrieve().body(String.class);
-      JsonObject jsonElement = (JsonObject) JsonParser.parseString(jobAssets);
-      if (jsonElement.get(LOG_URL) == null) {
+      if (jsonMapper.readTree(jobAssets).get(LOG_URL) == null) {
         throw new ReportPortalException(ErrorType.NOT_FOUND, "Logs");
       }
 
