@@ -30,8 +30,6 @@ import com.epam.reportportal.extension.command.AbstractExtensionCommand;
 import com.epam.reportportal.saucelabs.client.RestClientBuilder;
 import com.epam.reportportal.saucelabs.model.IntegrationProperties;
 import com.epam.reportportal.saucelabs.utils.ValidationUtils;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +37,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * @author <a href="mailto:pavel_bortnik@epam.com">Pavel Bortnik</a>
@@ -75,10 +74,10 @@ public class AssetsCommand extends AbstractExtensionCommand<Object> {
       String assetsUrl = String.format(GET_VDC_JOB_ASSETS, sp.getUsername(), sp.getJobId());
       String jobAssets = http.get().uri(assetsUrl).retrieve().body(String.class);
 
-      JsonObject jsonElement = (JsonObject) JsonParser.parseString(jobAssets);
-      jsonElement.addProperty("assetsPrefix", sp.getDatacenter().getBaseUrl() + assetsUrl);
+      ObjectNode jsonElement = (ObjectNode) jsonMapper.readTree(jobAssets);
+      jsonElement.put("assetsPrefix", sp.getDatacenter().getBaseUrl() + assetsUrl);
 
-      return jsonMapper.readValue(jsonElement.toString(), Object.class); // try skip mapping
+      return jsonMapper.treeToValue(jsonElement, Object.class);
 
     } catch (RestClientException _) {
       String rdcJobUrl = String.format("%s/v1/rdc/jobs/%s", sp.getDatacenter().getBaseUrl(), sp.getJobId());
